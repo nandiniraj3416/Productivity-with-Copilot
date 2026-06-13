@@ -1,0 +1,1209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Copilot Unleashed — Microsoft 365 in the Agentic Era</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;1,9..144,400&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+:root{
+  /* Aurora-cockpit palette — luminous, premium, not Microsoft-brand-literal */
+  --bg:#070b18;--bg-2:#0a1024;--bg-3:#0d1530;
+  --ink:#eef2ff;--muted:#a3aece;--soft:#6b779e;
+  --line:rgba(150,170,255,.10);--line-2:rgba(150,170,255,.20);
+  /* signature accents */
+  --azure:#4c9bff;--azure-2:#2d7ff5;
+  --cyan:#43e7ff;--violet:#9d7bff;--mint:#5ef0c0;
+  --gold:#ffc24b;--coral:#ff7a6b;--pink:#ff6fae;
+  /* per-app colors */
+  --word:#3b7cff;--excel:#34d186;--ppt:#ff8a4c;--outlook:#37a7ff;--teams:#9d7bff;--studio:#ffc24b;
+  --glass:rgba(20,28,54,.55);--glass-2:rgba(26,36,68,.78);
+}
+body{font-family:'Sora',-apple-system,BlinkMacSystemFont,sans-serif;background:var(--bg);color:var(--ink);line-height:1.62;overflow-x:hidden;position:relative;-webkit-font-smoothing:antialiased}
+h1,h2,h3,h4{font-family:'Sora',sans-serif;line-height:1.06;letter-spacing:-.02em;font-weight:700}
+.serif{font-family:'Fraunces',Georgia,serif;font-weight:400;font-style:italic;letter-spacing:-.01em}
+code,.mono{font-family:'JetBrains Mono',monospace}
+
+/* ===== ambient background ===== */
+#bg-canvas{position:fixed;top:0;left:0;width:100vw;height:100vh;z-index:0;pointer-events:none}
+body::before{content:"";position:fixed;inset:0;z-index:1;pointer-events:none;
+  background:
+   radial-gradient(ellipse 70% 60% at 78% 12%,rgba(76,155,255,.16),transparent 60%),
+   radial-gradient(ellipse 60% 55% at 12% 88%,rgba(157,123,255,.13),transparent 60%),
+   radial-gradient(ellipse 90% 70% at 50% 50%,rgba(7,11,24,.55),rgba(7,11,24,.2) 55%,transparent 100%)}
+body::after{content:"";position:fixed;inset:0;z-index:2;pointer-events:none;opacity:.035;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+
+/* ===== loader ===== */
+#loader{position:fixed;inset:0;z-index:9999;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:30px;transition:opacity .8s ease,visibility .8s ease}
+#loader.done{opacity:0;visibility:hidden}
+.loader-orb{width:74px;height:74px;position:relative}
+.loader-orb .ring{position:absolute;inset:0;border-radius:50%;border:2px solid transparent}
+.loader-orb .ring:nth-child(1){border-top-color:var(--azure);animation:spin 1s linear infinite}
+.loader-orb .ring:nth-child(2){inset:10px;border-right-color:var(--violet);animation:spin 1.4s linear infinite reverse}
+.loader-orb .ring:nth-child(3){inset:20px;border-bottom-color:var(--cyan);animation:spin .8s linear infinite}
+.loader-orb .core{position:absolute;inset:30px;border-radius:50%;background:radial-gradient(circle,#fff,var(--azure));box-shadow:0 0 26px var(--azure);animation:pulse 1.4s ease-in-out infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes pulse{0%,100%{transform:scale(.85);opacity:.8}50%{transform:scale(1.1);opacity:1}}
+.loader-text{font-family:'JetBrains Mono',monospace;font-size:11.5px;letter-spacing:.32em;text-transform:uppercase;color:var(--soft)}
+.loader-text b{color:var(--azure);font-weight:500}
+
+/* ===== progress + nav ===== */
+#progress-rail{position:fixed;top:0;left:0;height:3px;background:linear-gradient(90deg,var(--azure),var(--violet),var(--cyan));z-index:200;width:0%;box-shadow:0 0 18px rgba(76,155,255,.6);transition:width .1s linear}
+nav{position:fixed;top:16px;left:50%;transform:translateX(-50%);background:var(--glass);backdrop-filter:blur(26px) saturate(1.5);-webkit-backdrop-filter:blur(26px) saturate(1.5);border:1px solid var(--line-2);border-radius:100px;padding:6px;z-index:150;display:flex;gap:2px;max-width:94vw;overflow-x:auto;scrollbar-width:none;box-shadow:0 10px 44px rgba(0,0,0,.5)}
+nav::-webkit-scrollbar{display:none}
+nav a{font-family:'Sora',sans-serif;font-size:12.5px;font-weight:500;color:var(--muted);text-decoration:none;padding:8px 15px;border-radius:100px;white-space:nowrap;transition:all .25s cubic-bezier(.4,0,.2,1);letter-spacing:-.01em}
+nav a:hover,nav a.active{background:var(--ink);color:var(--bg)}
+
+/* ===== layout primitives ===== */
+section{position:relative;z-index:5;padding:130px 32px;max-width:1200px;margin:0 auto}
+@media(max-width:760px){section{padding:84px 20px}}
+.eyebrow{display:inline-flex;align-items:center;gap:12px;font-family:'JetBrains Mono',monospace;font-size:11.5px;font-weight:500;letter-spacing:.22em;text-transform:uppercase;color:var(--azure);margin-bottom:22px}
+.eyebrow::before{content:"";width:30px;height:1px;background:var(--azure);opacity:.7}
+.title{font-size:clamp(32px,5.4vw,68px);font-weight:700;margin-bottom:22px;letter-spacing:-.03em;line-height:1.03}
+.title .serif{color:var(--azure)}
+.lead{font-size:clamp(16px,1.85vw,20px);color:var(--muted);max-width:740px;margin-bottom:52px;line-height:1.62;font-weight:300}
+.lead strong{color:var(--ink);font-weight:600}
+.lead .hl{color:var(--cyan);font-weight:400}
+
+/* reveal */
+.reveal{opacity:0;transform:translateY(38px);transition:opacity 1s cubic-bezier(.16,1,.3,1),transform 1s cubic-bezier(.16,1,.3,1)}
+.reveal.in{opacity:1;transform:none}
+.reveal.d1{transition-delay:.08s}.reveal.d2{transition-delay:.16s}.reveal.d3{transition-delay:.24s}.reveal.d4{transition-delay:.32s}
+@media(prefers-reduced-motion:reduce){.reveal{transition:none;opacity:1;transform:none}*{animation-duration:.001s!important}}
+
+/* glass */
+.glass{background:var(--glass);backdrop-filter:blur(22px) saturate(1.3);-webkit-backdrop-filter:blur(22px) saturate(1.3);border:1px solid var(--line-2);border-radius:24px;position:relative;overflow:hidden}
+.glass-pad{padding:34px}
+@media(max-width:600px){.glass-pad{padding:22px}}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;gap:9px;font-family:'Sora',sans-serif;font-size:13.5px;font-weight:600;padding:11px 20px;border-radius:100px;text-decoration:none;cursor:pointer;border:1px solid var(--azure);background:var(--azure);color:#04122c;transition:all .22s ease;letter-spacing:-.01em}
+.btn:hover{transform:translateY(-2px);box-shadow:0 12px 30px -8px rgba(76,155,255,.6)}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--line-2)}
+.btn.ghost:hover{border-color:var(--azure);background:rgba(76,155,255,.08);box-shadow:none}
+
+/* ===== HERO ===== */
+.hero{min-height:100vh;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:120px 32px;max-width:100%}
+.hero-kicker{font-family:'JetBrains Mono',monospace;font-size:11.5px;letter-spacing:.3em;text-transform:uppercase;color:var(--azure);margin-bottom:30px;opacity:0;animation:fadeUp 1s .2s ease forwards;display:inline-flex;align-items:center;gap:12px}
+.hero-kicker .live-dot{width:7px;height:7px;border-radius:50%;background:var(--mint);box-shadow:0 0 10px var(--mint);animation:pulse 1.4s ease-in-out infinite}
+.hero h1{font-size:clamp(42px,8.4vw,128px);font-weight:800;letter-spacing:-.045em;line-height:.94;margin-bottom:30px}
+.hero h1 .l{display:block;opacity:0;transform:translateY(34px) rotateX(38deg);transform-origin:bottom;animation:heroLine 1.1s cubic-bezier(.16,1,.3,1) forwards}
+.hero h1 .l:nth-child(1){animation-delay:.35s}
+.hero h1 .l:nth-child(2){animation-delay:.52s}
+.hero h1 .serif{background:linear-gradient(120deg,var(--cyan),var(--azure),var(--violet));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+@keyframes heroLine{to{opacity:1;transform:none}}
+@keyframes fadeUp{to{opacity:1;transform:none}}
+.hero-sub{font-size:clamp(16px,2vw,21px);color:var(--muted);max-width:660px;line-height:1.56;font-weight:300;opacity:0;animation:fadeUp 1s .8s ease forwards}
+.hero-sub b{color:var(--ink);font-weight:600}
+.hero-badges{display:flex;gap:13px;flex-wrap:wrap;justify-content:center;margin-top:40px;opacity:0;animation:fadeUp 1s 1s ease forwards}
+.hero-badge{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.04em;color:var(--muted);padding:8px 15px;border-radius:100px;background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(10px)}
+.hero-badge b{color:var(--azure);font-weight:700}
+.scroll-cue{margin-top:64px;font-family:'JetBrains Mono',monospace;font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--soft);display:flex;flex-direction:column;align-items:center;gap:14px;opacity:0;animation:fadeUp 1s 1.2s ease forwards}
+.scroll-cue .v{width:1px;height:48px;background:linear-gradient(180deg,var(--soft),transparent);animation:scrollLine 2s ease-in-out infinite}
+@keyframes scrollLine{0%{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}51%{transform:scaleY(1);transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
+
+/* floating hero orb cluster */
+.hero-orbit{position:relative;width:min(440px,80vw);height:min(440px,80vw);margin:8px auto 0;opacity:0;animation:fadeUp 1.2s .7s ease forwards}
+.hero-orbit .center-orb{position:absolute;top:50%;left:50%;width:120px;height:120px;transform:translate(-50%,-50%);border-radius:50%;
+  background:radial-gradient(circle at 35% 30%,#dbeaff,var(--azure) 55%,var(--azure-2));
+  box-shadow:0 0 60px rgba(76,155,255,.55),inset 0 0 30px rgba(255,255,255,.4);animation:floaty 5s ease-in-out infinite}
+.hero-orbit .ring-track{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);border:1px dashed var(--line-2);border-radius:50%}
+.hero-orbit .ring-track.r1{width:62%;height:62%;animation:orbit 18s linear infinite}
+.hero-orbit .ring-track.r2{width:100%;height:100%;animation:orbit 30s linear infinite reverse}
+.hero-orbit .chip{position:absolute;width:54px;height:54px;border-radius:15px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:19px;color:#fff;backdrop-filter:blur(8px);box-shadow:0 10px 26px rgba(0,0,0,.4);animation:counterOrbit 18s linear infinite}
+.hero-orbit .r2 .chip{animation:counterOrbit 30s linear infinite reverse}
+.hero-orbit .chip.w{background:linear-gradient(135deg,#2b5dd6,#3b7cff);top:-27px;left:calc(50% - 27px)}
+.hero-orbit .chip.x{background:linear-gradient(135deg,#1f9d63,#34d186);top:calc(50% - 27px);right:-27px}
+.hero-orbit .chip.p{background:linear-gradient(135deg,#d96a2f,#ff8a4c);bottom:-27px;left:calc(50% - 27px)}
+.hero-orbit .chip.o{background:linear-gradient(135deg,#2585d6,#37a7ff);top:calc(50% - 27px);left:-27px}
+@keyframes orbit{to{transform:translate(-50%,-50%) rotate(360deg)}}
+@keyframes counterOrbit{to{transform:rotate(-360deg)}}
+@keyframes floaty{0%,100%{transform:translate(-50%,-50%) translateY(0)}50%{transform:translate(-50%,-50%) translateY(-12px)}}
+
+/* ===== stat band ===== */
+.statband{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin:8px 0 0}
+@media(max-width:760px){.statband{grid-template-columns:repeat(2,1fr)}}
+.statband .st{padding:26px 22px;border-radius:18px;background:var(--glass);border:1px solid var(--line-2);text-align:left;position:relative;overflow:hidden}
+.statband .st::before{content:"";position:absolute;top:0;left:0;width:100%;height:3px;background:linear-gradient(90deg,var(--azure),var(--violet))}
+.statband .st .v{font-size:clamp(30px,4vw,46px);font-weight:800;letter-spacing:-.03em;background:linear-gradient(120deg,var(--cyan),var(--azure));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;line-height:1}
+.statband .st .l{font-size:13px;color:var(--muted);margin-top:8px;font-weight:300;line-height:1.4}
+.statband .st .src{font-family:'JetBrains Mono',monospace;font-size:9.5px;color:var(--soft);margin-top:8px;letter-spacing:.04em}
+
+/* ===== app section (cube + content) ===== */
+.app-block{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:center;margin-top:18px}
+.app-block.flip{direction:rtl}
+.app-block.flip>*{direction:ltr}
+@media(max-width:880px){.app-block,.app-block.flip{grid-template-columns:1fr;direction:ltr;gap:32px}}
+
+/* 3D app cube stage */
+.cube-stage{perspective:1000px;display:flex;align-items:center;justify-content:center;min-height:340px}
+.cube{position:relative;width:170px;height:170px;transform-style:preserve-3d;animation:cubeSpin 16s linear infinite}
+.cube:hover{animation-play-state:paused}
+@keyframes cubeSpin{from{transform:rotateX(-18deg) rotateY(0)}to{transform:rotateX(-18deg) rotateY(360deg)}}
+.cube .face{position:absolute;width:170px;height:170px;border-radius:20px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.18);font-weight:700;box-shadow:inset 0 0 40px rgba(255,255,255,.12)}
+.cube .face .gx{font-size:54px;line-height:1;filter:drop-shadow(0 6px 14px rgba(0,0,0,.4))}
+.cube .face .nm{font-size:15px;letter-spacing:.02em;color:#fff}
+.cube .f-front{transform:translateZ(85px)}
+.cube .f-back{transform:rotateY(180deg) translateZ(85px)}
+.cube .f-right{transform:rotateY(90deg) translateZ(85px)}
+.cube .f-left{transform:rotateY(-90deg) translateZ(85px)}
+.cube .f-top{transform:rotateX(90deg) translateZ(85px)}
+.cube .f-bottom{transform:rotateX(-90deg) translateZ(85px)}
+.cube-shadow{position:absolute;bottom:34px;left:50%;transform:translateX(-50%);width:150px;height:26px;border-radius:50%;background:rgba(0,0,0,.45);filter:blur(16px);animation:shadowPulse 16s ease-in-out infinite}
+@keyframes shadowPulse{0%,100%{transform:translateX(-50%) scale(1);opacity:.5}50%{transform:translateX(-50%) scale(.8);opacity:.3}}
+/* per-app cube tint */
+.cube.word .face{background:linear-gradient(150deg,rgba(59,124,255,.92),rgba(43,93,214,.82))}
+.cube.excel .face{background:linear-gradient(150deg,rgba(52,209,134,.92),rgba(31,157,99,.82))}
+.cube.ppt .face{background:linear-gradient(150deg,rgba(255,138,76,.92),rgba(217,106,47,.82))}
+.cube.outlook .face{background:linear-gradient(150deg,rgba(55,167,255,.92),rgba(37,133,214,.82))}
+.cube.teams .face{background:linear-gradient(150deg,rgba(157,123,255,.92),rgba(120,86,224,.82))}
+.cube.studio .face{background:linear-gradient(150deg,rgba(255,194,75,.92),rgba(224,160,40,.82))}
+
+.app-head{display:flex;align-items:center;gap:12px;margin-bottom:8px}
+.app-tag{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.18em;text-transform:uppercase;padding:5px 12px;border-radius:100px;border:1px solid var(--line-2);background:var(--glass);color:var(--muted)}
+.app-h2{font-size:clamp(26px,3.6vw,42px);font-weight:700;letter-spacing:-.03em;margin-bottom:14px}
+.feat-pills{display:flex;flex-wrap:wrap;gap:9px;margin:4px 0 20px}
+.feat-pill{font-family:'JetBrains Mono',monospace;font-size:11.5px;padding:7px 13px;border-radius:100px;border:1px solid var(--line-2);background:rgba(255,255,255,.03);color:var(--ink)}
+.feat-pill b{color:var(--azure)}
+.app-list{list-style:none;display:flex;flex-direction:column;gap:13px}
+.app-list li{display:flex;gap:13px;align-items:flex-start;font-size:15px;color:var(--muted);font-weight:300;line-height:1.5}
+.app-list li .tick{flex-shrink:0;width:21px;height:21px;border-radius:7px;background:rgba(76,155,255,.14);border:1px solid rgba(76,155,255,.35);display:flex;align-items:center;justify-content:center;margin-top:2px}
+.app-list li .tick svg{width:12px;height:12px}
+.app-list li b{color:var(--ink);font-weight:600}
+
+/* mini use-case callout inside app blocks */
+.uc-callout{margin-top:22px;padding:16px 18px;border-radius:14px;border:1px solid var(--line-2);background:linear-gradient(135deg,rgba(94,240,192,.08),rgba(76,155,255,.05));position:relative}
+.uc-callout .uc-tag{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--mint);margin-bottom:7px;display:flex;align-items:center;gap:7px}
+.uc-callout p{font-size:13.5px;color:var(--ink);font-weight:300;line-height:1.5}
+.uc-callout p b{font-weight:600;color:var(--mint)}
+
+/* ===== generic cards grid ===== */
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.grid-2{display:grid;grid-template-columns:repeat(2,1fr);gap:18px}
+@media(max-width:860px){.grid-3{grid-template-columns:1fr}.grid-2{grid-template-columns:1fr}}
+.mini-card{padding:26px 24px;border-radius:18px;background:var(--glass);border:1px solid var(--line-2);transition:all .35s cubic-bezier(.16,1,.3,1);position:relative;overflow:hidden}
+.mini-card:hover{transform:translateY(-5px);border-color:var(--line-2);box-shadow:0 20px 44px -20px rgba(0,0,0,.6)}
+.mini-card::before{content:"";position:absolute;top:0;left:0;width:42px;height:3px;border-radius:0 0 4px 0}
+.mini-card.c1::before{background:var(--azure)}.mini-card.c2::before{background:var(--mint)}.mini-card.c3::before{background:var(--violet)}.mini-card.c4::before{background:var(--gold)}
+.mc-tag{font-family:'JetBrains Mono',monospace;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--soft);display:block;margin-bottom:12px}
+.mini-card h4{font-size:18px;margin-bottom:9px;color:var(--ink)}
+.mini-card p{font-size:13.5px;color:var(--muted);font-weight:300;line-height:1.55}
+.mini-card .big-ico{font-size:30px;margin-bottom:14px;display:block}
+
+/* ===== chart frames ===== */
+.chart-card{background:var(--glass);border:1px solid var(--line-2);border-radius:20px;padding:26px 24px;position:relative;overflow:hidden}
+.chart-title{font-size:14px;font-weight:600;color:var(--ink);margin-bottom:4px;display:flex;align-items:center;gap:9px}
+.chart-sub{font-family:'JetBrains Mono',monospace;font-size:10.5px;color:var(--soft);letter-spacing:.04em;margin-bottom:18px}
+.chart-card svg{width:100%;height:auto;display:block;overflow:visible}
+.chart-legend{display:flex;flex-wrap:wrap;gap:14px;margin-top:16px;font-size:11.5px;color:var(--muted)}
+.chart-legend .lg{display:flex;align-items:center;gap:7px}
+.chart-legend .sw{width:11px;height:11px;border-radius:3px}
+
+/* ===== big quote ===== */
+.bigquote{margin:64px 0;padding:8px 0;text-align:center}
+.bigquote p{font-family:'Fraunces',serif;font-style:italic;font-size:clamp(22px,3.4vw,40px);font-weight:400;line-height:1.28;max-width:920px;margin:0 auto;color:var(--ink)}
+.bigquote p em{background:linear-gradient(120deg,var(--cyan),var(--azure));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;font-style:italic}
+.bigquote .cite{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--soft);margin-top:22px}
+
+/* ===== architecture diagram ===== */
+.arch{display:flex;flex-direction:column;align-items:center;gap:0;margin-top:10px}
+.arch-layer{width:100%;max-width:760px;padding:22px 26px;border-radius:16px;border:1px solid var(--line-2);background:var(--glass);text-align:center;position:relative;transition:all .4s cubic-bezier(.16,1,.3,1)}
+.arch-layer:hover{transform:scale(1.02);box-shadow:0 16px 40px -18px rgba(0,0,0,.6)}
+.arch-layer h4{font-size:17px;margin-bottom:5px}
+.arch-layer p{font-size:13px;color:var(--muted);font-weight:300}
+.arch-layer .lyr-tag{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.14em;text-transform:uppercase;margin-bottom:8px;display:block}
+.arch-layer.l-top{border-color:rgba(94,240,192,.4)}.arch-layer.l-top .lyr-tag{color:var(--mint)}
+.arch-layer.l-mid{border-color:rgba(76,155,255,.4)}.arch-layer.l-mid .lyr-tag{color:var(--azure)}
+.arch-layer.l-base{border-color:rgba(157,123,255,.4)}.arch-layer.l-base .lyr-tag{color:var(--violet)}
+.arch-conn{width:2px;height:26px;background:linear-gradient(180deg,var(--line-2),var(--line-2));position:relative}
+.arch-conn::after{content:"";position:absolute;top:0;left:50%;transform:translateX(-50%);width:2px;height:100%;background:var(--azure);animation:flowDown 1.8s ease-in-out infinite}
+@keyframes flowDown{0%{transform:translateX(-50%) scaleY(0);transform-origin:top}50%{transform:translateX(-50%) scaleY(1);transform-origin:top}51%{transform:translateX(-50%) scaleY(1);transform-origin:bottom}100%{transform:translateX(-50%) scaleY(0);transform-origin:bottom}}
+.arch-row{display:flex;gap:14px;width:100%;max-width:760px;justify-content:center}
+@media(max-width:680px){.arch-row{flex-direction:column}}
+.arch-row .arch-layer{flex:1}
+
+/* ===== case studies ===== */
+.case-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:10px}
+@media(max-width:980px){.case-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:620px){.case-grid{grid-template-columns:1fr}}
+.case{padding:28px 24px;border-radius:20px;background:var(--glass);border:1px solid var(--line-2);position:relative;overflow:hidden;transition:all .4s cubic-bezier(.16,1,.3,1)}
+.case:hover{transform:translateY(-6px);box-shadow:0 26px 54px -24px rgba(0,0,0,.7);border-color:var(--line-2)}
+.case::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 100% 0%,rgba(76,155,255,.1),transparent 55%);pointer-events:none}
+.case .co{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--azure);margin-bottom:6px}
+.case .ind{font-size:11px;color:var(--soft);margin-bottom:18px;font-family:'JetBrains Mono',monospace;letter-spacing:.04em}
+.case .metric{font-size:clamp(28px,3.6vw,40px);font-weight:800;letter-spacing:-.03em;line-height:1;background:linear-gradient(120deg,var(--mint),var(--cyan));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.case .metric-l{font-size:13px;color:var(--ink);font-weight:600;margin-top:6px}
+.case .desc{font-size:13px;color:var(--muted);font-weight:300;line-height:1.55;margin-top:14px}
+.case .scale-tag{display:inline-block;margin-top:16px;font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.06em;padding:5px 11px;border-radius:100px;background:rgba(255,255,255,.05);border:1px solid var(--line);color:var(--muted)}
+
+/* ===== interactive prompt demo ===== */
+.demo{background:var(--glass-2);border:1px solid var(--line-2);border-radius:22px;padding:30px;margin-top:8px;position:relative;overflow:hidden}
+.demo-h{display:flex;align-items:center;gap:12px;margin-bottom:6px;flex-wrap:wrap}
+.demo-h h3{font-size:20px;color:var(--ink)}
+.demo .live{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--mint);padding:4px 10px;border-radius:100px;background:rgba(94,240,192,.1);border:1px solid rgba(94,240,192,.3);display:inline-flex;align-items:center;gap:6px}
+.demo .live::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--mint);animation:pulse 1.4s ease-in-out infinite}
+.demo-sub{color:var(--muted);font-size:14px;font-weight:300;margin-bottom:22px;max-width:680px}
+.demo-sub em{font-family:'Fraunces',serif;font-style:italic;color:var(--azure)}
+
+/* before/after prompt toggle */
+.pcompare{border:1px solid var(--line-2);border-radius:16px;overflow:hidden;background:rgba(0,0,0,.25)}
+.pcompare .pc-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 18px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.pcompare .pc-label{font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:.06em;color:var(--azure)}
+.pcompare .pc-toggle{display:flex;gap:6px}
+.pc-toggle button{font-family:'JetBrains Mono',monospace;font-size:11.5px;padding:6px 14px;border-radius:100px;cursor:pointer;background:rgba(255,255,255,.05);border:1px solid var(--line);color:var(--muted);transition:all .2s ease}
+.pc-toggle button.active{background:var(--azure);color:#04122c;border-color:var(--azure)}
+.pcompare pre{margin:0;padding:20px;font-family:'JetBrains Mono',monospace;font-size:13px;line-height:1.62;white-space:pre-wrap;transition:opacity .2s ease;color:var(--mint);background:rgba(94,240,192,.04)}
+.prompt-nav{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+.prompt-nav .pn{font-family:'JetBrains Mono',monospace;font-size:11.5px;padding:7px 13px;border-radius:100px;cursor:pointer;background:rgba(255,255,255,.04);border:1px solid var(--line);color:var(--muted);transition:all .2s ease}
+.prompt-nav .pn:hover{border-color:var(--azure);color:var(--ink)}
+.prompt-nav .pn.active{background:rgba(76,155,255,.12);border-color:var(--azure);color:var(--ink)}
+
+/* copy prompt box */
+.copybox{margin:0;border-radius:14px;border:1px solid var(--line-2);background:rgba(0,0,0,.3);overflow:hidden}
+.copybox .cb-head{display:flex;align-items:center;justify-content:space-between;padding:10px 15px;border-bottom:1px solid var(--line);background:rgba(255,255,255,.03)}
+.copybox .cb-label{font-family:'JetBrains Mono',monospace;font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--soft)}
+.cb-copy{font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:700;letter-spacing:.05em;padding:5px 13px;border-radius:100px;border:1px solid var(--line-2);background:rgba(255,255,255,.05);color:var(--azure);cursor:pointer;transition:all .2s ease;display:inline-flex;align-items:center;gap:6px}
+.cb-copy:hover{border-color:var(--azure);background:rgba(76,155,255,.1)}
+.cb-copy.copied{color:var(--mint);border-color:rgba(94,240,192,.4);background:rgba(94,240,192,.1)}
+.copybox .cb-body{padding:15px 17px;font-family:'JetBrains Mono',monospace;font-size:13px;line-height:1.6;color:var(--ink);white-space:pre-wrap}
+
+/* roi calculator */
+.calc{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:center}
+@media(max-width:760px){.calc{grid-template-columns:1fr}}
+.calc-controls .ctrl{margin-bottom:22px}
+.calc-controls label{display:flex;justify-content:space-between;font-size:13px;color:var(--muted);margin-bottom:10px;font-weight:300}
+.calc-controls label b{color:var(--ink);font-family:'JetBrains Mono',monospace;font-weight:700}
+.calc-controls input[type=range]{width:100%;-webkit-appearance:none;appearance:none;height:6px;border-radius:100px;background:linear-gradient(90deg,var(--azure),var(--violet));outline:none}
+.calc-controls input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:#fff;cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.5),0 0 0 4px rgba(76,155,255,.3)}
+.calc-controls input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:#fff;cursor:pointer;border:none;box-shadow:0 2px 10px rgba(0,0,0,.5),0 0 0 4px rgba(76,155,255,.3)}
+.calc-out{text-align:center;padding:34px 26px;border-radius:20px;background:linear-gradient(150deg,rgba(76,155,255,.1),rgba(157,123,255,.06));border:1px solid var(--line-2)}
+.calc-out .co-label{font-family:'JetBrains Mono',monospace;font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--soft);margin-bottom:10px}
+.calc-out .co-val{font-size:clamp(40px,6vw,68px);font-weight:800;letter-spacing:-.03em;line-height:1;background:linear-gradient(120deg,var(--mint),var(--cyan),var(--azure));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.calc-out .co-sub{font-size:13px;color:var(--muted);margin-top:14px;font-weight:300}
+.calc-out .co-hours{font-size:15px;color:var(--ink);margin-top:8px;font-weight:600}
+
+/* myth vs reality */
+.mvr{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+@media(max-width:760px){.mvr{grid-template-columns:1fr}}
+.mvr .col{padding:24px;border-radius:18px;border:1px solid var(--line-2)}
+.mvr .col.myth{background:rgba(255,122,107,.06);border-color:rgba(255,122,107,.3)}
+.mvr .col.real{background:rgba(94,240,192,.06);border-color:rgba(94,240,192,.3)}
+.mvr .col .mvr-tag{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase;margin-bottom:16px;display:flex;align-items:center;gap:8px}
+.mvr .col.myth .mvr-tag{color:var(--coral)}
+.mvr .col.real .mvr-tag{color:var(--mint)}
+.mvr .col ul{list-style:none;display:flex;flex-direction:column;gap:14px}
+.mvr .col li{font-size:14px;color:var(--muted);font-weight:300;line-height:1.5;padding-left:24px;position:relative}
+.mvr .col li::before{position:absolute;left:0;top:0;font-size:14px}
+.mvr .col.myth li::before{content:"✕";color:var(--coral)}
+.mvr .col.real li::before{content:"✓";color:var(--mint)}
+.mvr .col li b{color:var(--ink);font-weight:600}
+
+/* timeline */
+.tl{position:relative;margin-top:10px;padding-left:6px}
+.tl::before{content:"";position:absolute;left:11px;top:6px;bottom:6px;width:2px;background:linear-gradient(180deg,var(--azure),var(--violet),var(--mint))}
+.tl-item{position:relative;padding:0 0 30px 44px}
+.tl-item:last-child{padding-bottom:0}
+.tl-item .dot{position:absolute;left:0;top:2px;width:24px;height:24px;border-radius:50%;background:var(--bg-2);border:2px solid var(--azure);display:flex;align-items:center;justify-content:center}
+.tl-item .dot::after{content:"";width:8px;height:8px;border-radius:50%;background:var(--azure)}
+.tl-item .when{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.08em;color:var(--azure);margin-bottom:5px}
+.tl-item h4{font-size:16px;margin-bottom:5px;color:var(--ink)}
+.tl-item p{font-size:13.5px;color:var(--muted);font-weight:300;line-height:1.5}
+
+/* checklist lab */
+.lab{position:relative;background:linear-gradient(135deg,rgba(76,155,255,.1),rgba(157,123,255,.06));border:1px solid rgba(76,155,255,.35);border-radius:22px;padding:30px 32px;margin-top:8px;overflow:hidden}
+.lab::before{content:"";position:absolute;top:0;left:0;width:100%;height:100%;background:radial-gradient(circle at 0% 0%,rgba(76,155,255,.14),transparent 48%);pointer-events:none}
+.lab-tag{display:inline-flex;align-items:center;gap:10px;font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--azure);margin-bottom:12px}
+.lab-tag .hand{font-size:17px;animation:wave 2.2s ease-in-out infinite;transform-origin:70% 70%;display:inline-block}
+@keyframes wave{0%,60%,100%{transform:rotate(0)}10%,30%{transform:rotate(14deg)}20%{transform:rotate(-8deg)}}
+.lab h3{font-size:22px;margin-bottom:8px;color:var(--ink)}
+.lab .lab-sub{color:var(--muted);font-size:14px;font-weight:300;margin-bottom:6px;max-width:640px}
+.lab-steps{list-style:none;margin-top:18px;display:flex;flex-direction:column;gap:9px}
+.lab-step{display:flex;gap:13px;align-items:flex-start;font-size:14px;color:var(--ink);font-weight:300;cursor:pointer;padding:11px 14px;border-radius:12px;border:1px solid transparent;transition:all .2s ease;user-select:none}
+.lab-step:hover{background:rgba(255,255,255,.04);border-color:var(--line)}
+.lab-step .box{flex-shrink:0;width:24px;height:24px;border-radius:7px;border:2px solid var(--line-2);display:flex;align-items:center;justify-content:center;transition:all .25s cubic-bezier(.34,1.56,.64,1);margin-top:1px}
+.lab-step .box svg{width:13px;height:13px;opacity:0;transform:scale(.4);transition:all .25s ease}
+.lab-step.done .box{background:var(--mint);border-color:var(--mint)}
+.lab-step.done .box svg{opacity:1;transform:scale(1)}
+.lab-step.done .st-text{color:var(--soft);text-decoration:line-through;text-decoration-color:rgba(255,255,255,.25)}
+.lab-step .st-text b{color:var(--azure);font-weight:600}
+.lab-step .st-text code{background:rgba(255,255,255,.08);padding:1px 6px;border-radius:5px;font-size:12px}
+.lab-progress{display:flex;align-items:center;gap:11px;margin-top:18px;font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--muted)}
+.lab-progress .bar{flex:1;height:7px;border-radius:100px;background:rgba(255,255,255,.07);overflow:hidden}
+.lab-progress .bar i{display:block;height:100%;width:0;border-radius:100px;background:linear-gradient(90deg,var(--azure),var(--mint));transition:width .5s cubic-bezier(.16,1,.3,1)}
+.lab-done{margin-top:16px;padding:14px 18px;border-radius:12px;background:rgba(94,240,192,.1);border:1px solid rgba(94,240,192,.3);font-family:'JetBrains Mono',monospace;font-size:12.5px;color:var(--mint);opacity:0;max-height:0;overflow:hidden;transition:all .45s cubic-bezier(.16,1,.3,1)}
+.lab-done.show{opacity:1;max-height:90px;margin-top:16px}
+
+/* footer */
+footer{position:relative;z-index:5;text-align:center;padding:80px 32px 60px;border-top:1px solid var(--line);margin-top:40px}
+footer .f-mark{font-family:'Fraunces',serif;font-style:italic;font-size:30px;background:linear-gradient(120deg,var(--cyan),var(--azure));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:14px}
+footer p{color:var(--soft);font-size:14px;font-weight:300;max-width:600px;margin:0 auto}
+footer .f-meta{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--soft);margin-top:22px;letter-spacing:.1em}
+.sources-note{font-family:'JetBrains Mono',monospace;font-size:10.5px;color:var(--soft);line-height:1.7;max-width:760px;margin:30px auto 0;text-align:left;padding:18px 22px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.02)}
+.sources-note b{color:var(--muted)}
+</style>
+</head>
+<body>
+
+<canvas id="bg-canvas"></canvas>
+<div id="progress-rail"></div>
+
+<!-- LOADER -->
+<div id="loader">
+  <div class="loader-orb">
+    <div class="ring"></div><div class="ring"></div><div class="ring"></div>
+    <div class="core"></div>
+  </div>
+  <div class="loader-text">Spinning up <b>Copilot</b> · Work IQ online</div>
+</div>
+
+<!-- NAV -->
+<nav id="nav">
+  <a href="#hero">Start</a>
+  <a href="#shift">The Shift</a>
+  <a href="#stack">How it works</a>
+  <a href="#word">Word</a>
+  <a href="#excel">Excel</a>
+  <a href="#ppt">PowerPoint</a>
+  <a href="#outlook">Outlook</a>
+  <a href="#teams">Teams</a>
+  <a href="#studio">Studio</a>
+  <a href="#cases">Real companies</a>
+  <a href="#roi">ROI</a>
+  <a href="#prompts">Prompt lab</a>
+  <a href="#next">What's next</a>
+</nav>
+
+<!-- HERO -->
+<section class="hero" id="hero">
+  <p class="hero-kicker"><span class="live-dot"></span>Microsoft 365 Copilot · Live Session</p>
+  <h1>
+    <span class="l">Copilot</span>
+    <span class="l"><span class="serif">Unleashed</span></span>
+  </h1>
+  <p class="hero-sub">Not a chatbot bolted onto Office. An <b>agentic layer</b> that reads, reasons, and acts across Word, Excel, PowerPoint, Outlook and Teams — grounded in <b>your</b> work. Today we go from "help me write" to <b>"go do it."</b></p>
+  <div class="hero-orbit">
+    <div class="ring-track r2">
+      <span class="chip w">W</span>
+      <span class="chip x">X</span>
+      <span class="chip p">P</span>
+      <span class="chip o">O</span>
+    </div>
+    <div class="ring-track r1"></div>
+    <div class="center-orb"></div>
+  </div>
+  <div class="hero-badges">
+    <span class="hero-badge"><b>6</b> apps</span>
+    <span class="hero-badge"><b>70%</b> of Fortune 500</span>
+    <span class="hero-badge"><b>9+</b> hrs saved / user / month</span>
+    <span class="hero-badge"><b>live</b> demos & labs</span>
+  </div>
+  <div class="scroll-cue"><span>scroll to begin</span><span class="v"></span></div>
+</section>
+
+<!-- 01 THE SHIFT -->
+<section id="shift">
+  <p class="eyebrow reveal">01 — The transformation</p>
+  <h2 class="title reveal d1">Work just got a <span class="serif">co-pilot</span></h2>
+  <p class="lead reveal d2">For thirty years, software waited for you to click. Copilot flips that. It sits inside the apps you already live in, understands the document, the thread, the spreadsheet in front of you — and in 2026 it doesn't just suggest, it <span class="hl">plans, executes and refines multi-step work on its own</span>. The question stopped being "is it clever?" It's now <strong>"can your team work without it?"</strong></p>
+
+  <div class="statband reveal d2">
+    <div class="st">
+      <div class="v">33M</div>
+      <div class="l">monthly active Copilot users across web, apps & Windows</div>
+      <div class="src">SRC · Microsoft, 2026</div>
+    </div>
+    <div class="st">
+      <div class="v">~70%</div>
+      <div class="l">of Fortune 500 companies have adopted Microsoft 365 Copilot</div>
+      <div class="src">SRC · Microsoft Cloud Blog</div>
+    </div>
+    <div class="st">
+      <div class="v">112–457%</div>
+      <div class="l">projected 3-year ROI for adopting organizations</div>
+      <div class="src">SRC · Forrester TEI, 2024</div>
+    </div>
+    <div class="st">
+      <div class="v">9+ hrs</div>
+      <div class="l">measurable productivity recovered per user per month</div>
+      <div class="src">SRC · Forrester, 2026</div>
+    </div>
+  </div>
+
+  <div class="bigquote reveal">
+    <p>The shift isn't <em>doing more work</em>. It's doing <em>better work</em> — and handing the busywork to an agent that never gets tired.</p>
+    <div class="cite">— the one idea behind everything today</div>
+  </div>
+</section>
+
+<!-- 02 HOW IT WORKS -->
+<section id="stack">
+  <p class="eyebrow reveal">02 — Under the hood</p>
+  <h2 class="title reveal d1">What makes it <span class="serif">smart</span> about you</h2>
+  <p class="lead reveal d2">Every model can write an email. What makes Copilot different is <strong>Work IQ</strong> — the intelligence layer that grounds the AI in how <em>your</em> organization actually works: your people, emails, files, meetings, and how they connect. On top sits a multi-model foundation and an agent platform, all wrapped in enterprise security. Here's the stack, top to bottom.</p>
+
+  <div class="arch reveal d2">
+    <div class="arch-layer l-top">
+      <span class="lyr-tag">◆ The personalization layer</span>
+      <h4>Work IQ</h4>
+      <p>Reads your work signals — context, patterns, relationships across Microsoft 365 — so answers are role-aware and grounded, not generic. Work IQ APIs go generally available June 16, 2026.</p>
+    </div>
+    <div class="arch-conn"></div>
+    <div class="arch-row">
+      <div class="arch-layer l-mid">
+        <span class="lyr-tag">capability</span>
+        <h4>Agent Platform</h4>
+        <p>Specialized AI agents that take multi-step actions. 230,000+ orgs already build their own in Copilot Studio.</p>
+      </div>
+      <div class="arch-layer l-mid">
+        <span class="lyr-tag">capability</span>
+        <h4>In-app Copilot</h4>
+        <p>Lives inside Word, Excel, PowerPoint, Outlook & Teams — same brain, different context per app.</p>
+      </div>
+      <div class="arch-layer l-mid">
+        <span class="lyr-tag">capability</span>
+        <h4>Permission inheritance</h4>
+        <p>Respects existing user permissions & sensitivity labels on every single operation. You can't surface what you couldn't already see.</p>
+      </div>
+    </div>
+    <div class="arch-conn"></div>
+    <div class="arch-layer l-base">
+      <span class="lyr-tag">◆ The engine room</span>
+      <h4>Multi-model Foundation</h4>
+      <p>Model choice built for work — OpenAI's latest GPT models, Anthropic's Claude, and Microsoft's own MAI family. Pick the right brain for each task instead of being locked to one.</p>
+    </div>
+  </div>
+
+  <div class="grid-3 reveal" style="margin-top:32px">
+    <div class="mini-card c1">
+      <span class="big-ico">🧠</span>
+      <span class="mc-tag">why it matters i</span>
+      <h4>It knows your context</h4>
+      <p>"Summarize the Henderson account" works because Work IQ already knows who Henderson is, which thread, which deck — no copy-paste required.</p>
+    </div>
+    <div class="mini-card c2">
+      <span class="big-ico">🔀</span>
+      <span class="mc-tag">why it matters ii</span>
+      <h4>Right model, right job</h4>
+      <p>Heavy reasoning task? Route to a thinking model. Quick rewrite? A faster one. The foundation gives you that choice across the suite.</p>
+    </div>
+    <div class="mini-card c3">
+      <span class="big-ico">🔒</span>
+      <span class="mc-tag">why it matters iii</span>
+      <h4>Governed by design</h4>
+      <p>Sensitivity labels, DLP, and per-user permissions travel with every request. This is the reason CISOs sign off — and why data hygiene is the real prep work.</p>
+    </div>
+  </div>
+</section>
+
+<!-- WORD -->
+<section id="word">
+  <p class="eyebrow reveal">03 — Copilot in Word</p>
+  <h2 class="title reveal d1">From blank page to <span class="serif">finished draft</span></h2>
+  <div class="app-block">
+    <div class="cube-stage reveal d2">
+      <div class="cube word">
+        <div class="face f-front"><span class="gx">📝</span><span class="nm">Word</span></div>
+        <div class="face f-back"><span class="gx">📝</span><span class="nm">Word</span></div>
+        <div class="face f-right"><span class="gx">✍️</span><span class="nm">Draft</span></div>
+        <div class="face f-left"><span class="gx">🔁</span><span class="nm">Refine</span></div>
+        <div class="face f-top"><span class="gx">📑</span><span class="nm">Cite</span></div>
+        <div class="face f-bottom"><span class="gx">🧠</span><span class="nm">Work IQ</span></div>
+      </div>
+      <div class="cube-shadow"></div>
+    </div>
+    <div class="reveal d2">
+      <div class="feat-pills">
+        <span class="feat-pill"><b>Agent Mode</b></span>
+        <span class="feat-pill"><b>Multi-step edits</b></span>
+        <span class="feat-pill"><b>Citation precision</b></span>
+      </div>
+      <ul class="app-list">
+        <li><span class="tick"><svg viewBox="0 0 24 24" fill="none" stroke="#5ef0c0" stroke-width="3"><path d="M20 6L9 17l-5-5"/></svg></span><span>Agentic capabilities went <b>generally available April 2026</b> — Copilot can plan, format and transform a document end-to-end, not just answer prompts.</span></li>
+        <li><span class="tick"><svg viewBox="0 0 24 24" fill="none" stroke="#5ef0c0" stroke-width="3"><path d="M20 6L9 17l-5-5"/></svg></span><span>Agent Mode pulls from <b>web data and your files</b> to refine content, understanding citations and structure as it goes.</span></li>
+        <li><span class="tick"><svg viewBox="0 0 24 24" fill="none" stroke="#5ef0c0" stroke-width="3"><path d="M20 6L9 17l-5-5"/></svg></span><span>You keep <b>full control</b> — review every change and enforce brand preferences before anything is accepted.</span></li>
+        <li><span class="tick"><svg viewBox="0 0 24 24" fill="none" stroke="#5ef0c0" stroke-width="3"><path d="M20 6L9 17l-5-5"/></svg></span><span>Work IQ <b>grounds drafts in organizational signals</b> so output matches your standards, voice and prior docs.</span></li>
+      </ul>
+      <div class="uc-callout">
+        <div class="uc-tag">▸ real use case · Vodafone legal</div>
+        <p>Vodafone's legal team uses Copilot to review contracts, cutting review time so much that lawyers save <b>~4 hours per week each</b> — faster, more accurate turnaround on the documents that carry real risk.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- EXCEL -->
+<section id="excel">
+  <p class="eyebrow reveal">04 — Copilot in Excel</p>
+  <h2 class="title reveal d1">A data scientist <span class="serif">on tap</span></h2>
+  <div class="app-block flip">
+    <div class="cube-stage reveal d2">
+      <div class="cube excel">
+        <div class="face f-front"><span class="gx">📊</span><span class="nm">Excel</span></div>
+        <div class="face f-back"><span class="gx">📊</span><span class="nm">Excel</span></div>
+        <div class="face f-right"><span class="gx">🐍</span><span class="nm">Python</span></div>
+        <div class="face f-left"><span class="gx">📈</span><span class="nm">Forecast</span></div>
+        <div class="face f-top"><span class="gx">🔢</span><span class="nm">Formulas</span></div>
+        <div class="face f-bottom"><span class="gx">💡</span><span class="nm">Insights</span></div>
+      </div>
+      <div class="cube-shadow"></div>
+    </div>
+    <div class="reveal d2">
+      <div class="feat-pills">
+        <span class="feat-pill"><b>Analyst agent</b></span>
+        <span class="feat-pill"><b>Runs Python</b></span>
+        <span class="feat-pill"><b>Cross-sheet</b></span>
+      </div>
+      <ul class="app-list">
+        <li><span class="tick"><svg viewBox="0 0 24 24" fill="none" stroke="#5ef0c0" stroke-width="3"><path d="M20 6L9 17l-5-5"/></svg></span><span>The <b>Analyst agent reasons like a skilled data scientist</b>, working iteratively with chain-of-thought instead of one-shot answers.</span></li>
+        <li><span class="tick"><svg viewBox="0 0 24 24" fill="none" stroke="#5ef0c0" stroke-width="3"><path d="M20 6L9 17l-5-5"/></svg></span><span>It can <b>run Python</b> to tackle complex queries — and you can watch the code execute in real time for full transparency.</span></li>
+        <li><span class="tick"><svg viewBox="0 0 24 24" fill="none" stroke="#5ef0c0" stroke-width="3"><path d="M20 6L9 17l-5-5"/></svg></span><span>Work IQ lets it <b>analyze across multiple spreadsheets</b> to build demand forecasts and revenue projections.</span></li>
+        <li><span class="tick"><svg viewBox="0 0 24 24" fill="none" stroke="#5ef0c0" stroke-width="3"><path d="M20 6L9 17l-5-5"/></svg></span><span>Generate formulas, surface insights and create visualizations <b>without advanced Excel expertise</b>.</span></li>
+      </ul>
+      <div class="uc-callout">
+        <div class="uc-tag">▸ real use case · Lumen Technologies</div>
+        <p>Lumen's sales operations lean on Copilot for analysis and prep, contributing to an estimated <b>$50M in projected annual savings</b> across the sales organization.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="chart-card reveal" style="margin-top:34px">
+    <div class="chart-title">📈 Data analysis speed improvement <span style="font-weight:300;color:var(--soft);font-size:12px">— time saved by task</span></div>
+    <div class="chart-sub">SOURCE · ROI of Microsoft 365 Copilot: Real-World Performance · hover the points</div>
+    <svg id="excelChart" viewBox="0 0 720 300" preserveAspectRatio="xMidYMid meet"></svg>
+  </div>
+</section>
+
+<!-- POWERPOINT -->
+<section id="ppt">
+  <p class="eyebrow reveal">05 — Copilot in PowerPoint</p>
+  <h2 class="title reveal d1">From a prompt to a <span class="serif">deck</span></h2>
+  <div class="app-block">
+    <div class="cube-stage reveal d2">
+      <div class="cube ppt">
+        <div class="face f-front"><span class="gx">📽️</span><span class="nm">PowerPoint</span></div>
+        <div class="face f-back"><span class="gx">📽️</span><span class="nm">PowerPoint</span></div>
+        <div class="face f-right"><span class="gx">🎨</span><span class="nm">Brand</span></div>
+        <div class="face f-left"><span class="gx">✨</span><span class="nm">Animate</span></div>
+        <div class="face f-top"><span class="gx">🗂️</span><span class="nm">Structure</span></div>
+        <div class="face f-bottom"><span class="gx">🌐</span><span class="nm">Web + files</span></div>
+      </div>
+      <div class="cube-shadow"></div>
+    </div>
+    <div class="reveal d2">
+      <div class="feat-pills">
+        <span class="feat-pill"><b>Prompt to slides</b></span>
+        <span class="feat-pill"><b>Standardize format</b></span>
+        <span class="feat-pill"><b>Animation precision</b></span>
+      </div>
+      <ul class="app-list">
+        <li><span class="tick"><svg viewBox="0 0 24 24" fill="none" stroke="#5ef0c0" stroke-width="3"><path d="M20 6L9 17l-5-5"/></svg></span><span>Agentic capabilities let Copilot understand <b>animations, slide structure and visual hierarchy</b> for professional decks.</span></li>
+        <li><span class="tick"><svg viewBox="0 0 24 24" fill="none" stroke="#5ef0c0" stroke-width="3"><path d="M20 6L9 17l-5-5"/></svg></span><span><b>Standardize format</b> applies consistent branding, layouts and design elements across a presentation with one command.</span></li>
+        <li><span class="tick"><svg viewBox="0 0 24 24" fill="none" stroke="#5ef0c0" stroke-width="3"><path d="M20 6L9 17l-5-5"/></svg></span><span>Agent Mode builds polished decks from <b>referenced files and web data</b> — combining internal and external knowledge.</span></li>
+        <li><span class="tick"><svg viewBox="0 0 24 24" fill="none" stroke="#5ef0c0" stroke-width="3"><path d="M20 6L9 17l-5-5"/></svg></span><span>You refine slides and adjust visuals while Copilot <b>handles formatting and structure</b> — creative control stays yours.</span></li>
+      </ul>
+      <div class="uc-callout">
+        <div class="uc-tag">▸ real use case · Publicis Groupe</div>
+        <p>Across a 114,000-employee rollout, creative directors report finishing <b>first-draft decks up to 40% faster</b>, with account teams cutting meeting-recap time by nearly a third.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- OUTLOOK -->
+<section id="outlook">
+  <p class="eyebrow reveal">06 — Copilot in Outlook</p>
+  <h2 class="title reveal d1">Inbox zero, <span class="serif">finally</span></h2>
+  <div class="app-block flip">
+    <div class="cube-stage reveal d2">
+      <div class="cube outlook">
+        <div class="face f-front"><span class="gx">📬</span><span class="nm">Outlook</span></div>
+        <div class="face f-back"><span class="gx">📬</span><span class="nm">Outlook</span></div>
+        <div class="face f-right"><span class="gx">🚦</span><span class="nm">Triage</span></div>
+        <div class="face f-left"><span class="gx">🧵</span><span class="nm">Summarize</span></div>
+        <div class="face f-top"><span class="gx">🎯</span><span class="nm">Tone</span></div>
+        <div class="face f-bottom"><span class="gx">📅</span><span class="nm">Calendar</span></div>
+      </div>
+      <div class="cube-shadow"></div>
+    </div>
+    <div class="reveal d2">
+      <div class="feat-pills">
+        <span class="feat-pill"><b>Inbox + Calendar awareness</b></span>
+        <span class="feat-pill"><b>Thread summarization</b></span>
+        <span class="feat-pill"><b>Tone adjustment</b></span>
+      </div>
+      <ul class="app-list">
+        <li><span class="tick"><svg viewBox="0 0 24 24" fill="none" stroke="#5ef0c0" stroke-width="3"><path d="M20 6L9 17l-5-5"/></svg></span><span><b>Triages your inbox</b> — flags urgent items and suggests quick replies so the important stuff surfaces first.</span></li>
+        <li><span class="tick"><svg viewBox="0 0 24 24" fill="none" stroke="#5ef0c0" stroke-width="3"><path d="M20 6L9 17l-5-5"/></svg></span><span><b>Extracts key points</b> from long email chains, surfaces intent and highlights the next steps.</span></li>
+        <li><span class="tick"><svg viewBox="0 0 24 24" fill="none" stroke="#5ef0c0" stroke-width="3"><path d="M20 6L9 17l-5-5"/></svg></span><span>Copilot Chat reasons over your <b>entire inbox, calendar and enterprise data</b> to manage scheduling automatically.</span></li>
+        <li><span class="tick"><svg viewBox="0 0 24 24" fill="none" stroke="#5ef0c0" stroke-width="3"><path d="M20 6L9 17l-5-5"/></svg></span><span>Drafts professional emails and <b>adjusts tone</b> — formal, persuasive or empathetic — to fit the moment.</span></li>
+      </ul>
+      <div class="uc-callout">
+        <div class="uc-tag">▸ real benchmark · Microsoft study, 6,000 workers</div>
+        <p>Knowledge workers saved <b>nearly 3 hours/week</b> on email — roughly a <b>25% reduction</b> in time spent sifting and replying. Agentic email + calendar automation was announced April 2026.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TEAMS -->
+<section id="teams">
+  <p class="eyebrow reveal">07 — Copilot in Teams</p>
+  <h2 class="title reveal d1">Never miss a <span class="serif">meeting</span> again</h2>
+  <div class="app-block">
+    <div class="cube-stage reveal d2">
+      <div class="cube teams">
+        <div class="face f-front"><span class="gx">👥</span><span class="nm">Teams</span></div>
+        <div class="face f-back"><span class="gx">👥</span><span class="nm">Teams</span></div>
+        <div class="face f-right"><span class="gx">🎬</span><span class="nm">Recap</span></div>
+        <div class="face f-left"><span class="gx">🌍</span><span class="nm">Multilingual</span></div>
+        <div class="face f-top"><span class="gx">✅</span><span class="nm">Actions</span></div>
+        <div class="face f-bottom"><span class="gx">📝</span><span class="nm">Notes</span></div>
+      </div>
+      <div class="cube-shadow"></div>
+    </div>
+    <div class="reveal d2">
+      <div class="feat-pills">
+        <span class="feat-pill"><b>Video recap</b></span>
+        <span class="feat-pill"><b>Audio recap (multilingual)</b></span>
+        <span class="feat-pill"><b>Real-time catch-up</b></span>
+      </div>
+      <ul class="app-list">
+        <li><span class="tick"><svg viewBox="0 0 24 24" fill="none" stroke="#5ef0c0" stroke-width="3"><path d="M20 6L9 17l-5-5"/></svg></span><span><b>Video recap</b> turns summaries into narrated highlight reels with key clips for fast catch-up.</span></li>
+        <li><span class="tick"><svg viewBox="0 0 24 24" fill="none" stroke="#5ef0c0" stroke-width="3"><path d="M20 6L9 17l-5-5"/></svg></span><span><b>Audio recap in multiple languages</b> lets global teams access meeting intelligence in their preferred language.</span></li>
+        <li><span class="tick"><svg viewBox="0 0 24 24" fill="none" stroke="#5ef0c0" stroke-width="3"><path d="M20 6L9 17l-5-5"/></svg></span><span>Generates notes, highlights action items, drafts summaries, <b>assigns responsibilities</b> and captures decisions.</span></li>
+        <li><span class="tick"><svg viewBox="0 0 24 24" fill="none" stroke="#5ef0c0" stroke-width="3"><path d="M20 6L9 17l-5-5"/></svg></span><span><b>Real-time support</b> helps late joiners catch up on discussion and action items without interrupting flow.</span></li>
+      </ul>
+      <div class="uc-callout">
+        <div class="uc-tag">▸ why it lands</div>
+        <p>The average professional sits in <b>~21 hours of meetings a week</b>. Even reclaiming the recap and note-taking gives most teams back hours that go straight back into real work.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="chart-card reveal" style="margin-top:34px">
+    <div class="chart-title">📊 Meeting productivity gains <span style="font-weight:300;color:var(--soft);font-size:12px">— time saved by activity</span></div>
+    <div class="chart-sub">SOURCE · ROI of Microsoft 365 Copilot: Real-World Performance · hover the bars</div>
+    <svg id="teamsChart" viewBox="0 0 720 300" preserveAspectRatio="xMidYMid meet"></svg>
+  </div>
+</section>
+
+<!-- COPILOT STUDIO -->
+<section id="studio">
+  <p class="eyebrow reveal">08 — Copilot Studio</p>
+  <h2 class="title reveal d1">Build your own <span class="serif">agents</span></h2>
+  <p class="lead reveal d2">This is where it gets powerful. Beyond the apps, Copilot Studio lets anyone build custom AI agents — in plain language. Describe what you want the agent to do, and it generates the name, description and instructions. <strong>230,000+ organizations</strong> are already doing exactly this.</p>
+  <div class="app-block flip">
+    <div class="reveal d2">
+      <ul class="app-list">
+        <li><span class="tick"><svg viewBox="0 0 24 24" fill="none" stroke="#5ef0c0" stroke-width="3"><path d="M20 6L9 17l-5-5"/></svg></span><span><b>Over 230,000 organizations</b> use Copilot Studio to build custom AI agents for tailored automation.</span></li>
+        <li><span class="tick"><svg viewBox="0 0 24 24" fill="none" stroke="#5ef0c0" stroke-width="3"><path d="M20 6L9 17l-5-5"/></svg></span><span><b>Natural-language creation</b> — describe the agent in plain words, AI generates the rest.</span></li>
+        <li><span class="tick"><svg viewBox="0 0 24 24" fill="none" stroke="#5ef0c0" stroke-width="3"><path d="M20 6L9 17l-5-5"/></svg></span><span>Roughly <b>$200/month at tenant level</b> to build custom copilots, create agents and connect external data.</span></li>
+        <li><span class="tick"><svg viewBox="0 0 24 24" fill="none" stroke="#5ef0c0" stroke-width="3"><path d="M20 6L9 17l-5-5"/></svg></span><span>Low-code <b>Agent Builder</b>: topic creation, tool integration and publishing across Teams and Microsoft 365.</span></li>
+        <li><span class="tick"><svg viewBox="0 0 24 24" fill="none" stroke="#5ef0c0" stroke-width="3"><path d="M20 6L9 17l-5-5"/></svg></span><span>2026: <b>agent-to-agent (A2A) communication</b> and computer-using agents — agents that collaborate and operate apps for you.</span></li>
+      </ul>
+      <div class="uc-callout">
+        <div class="uc-tag">▸ real use case · Barclays</div>
+        <p>Barclays rolled out a dedicated <b>"Colleague" AI agent to 100,000+ staff</b>, centralizing workflow automation, document search and process recommendations right inside Microsoft 365.</p>
+      </div>
+    </div>
+    <div class="chart-card reveal d2">
+      <div class="chart-title">🥧 How agents get created</div>
+      <div class="chart-sub">SOURCE · Microsoft Learn — Agent creation methods · hover slices</div>
+      <svg id="studioChart" viewBox="0 0 360 300" preserveAspectRatio="xMidYMid meet"></svg>
+      <div class="chart-legend" id="studioLegend"></div>
+    </div>
+  </div>
+</section>
+
+<!-- CASE STUDIES -->
+<section id="cases">
+  <p class="eyebrow reveal">09 — Proof, not promises</p>
+  <h2 class="title reveal d1">How big companies <span class="serif">actually</span> use it</h2>
+  <p class="lead reveal d2">Demos are easy. These are <strong>named organizations with measured outcomes</strong> — the numbers you can put in front of a skeptical leadership team. Different industries, different workflows, the same pattern: hand the busywork to Copilot, redirect people to higher-value work.</p>
+
+  <div class="case-grid reveal d2">
+    <div class="case">
+      <div class="co">Vodafone</div>
+      <div class="ind">Telecom · 68,000+ users</div>
+      <div class="metric">3 hrs</div>
+      <div class="metric-l">saved per employee, per week</div>
+      <div class="desc">10% of the workweek reclaimed. The legal team saves ~4 hrs/week each on contract review. 90% of pilot users wanted to keep it; 60% said it improved work quality.</div>
+      <span class="scale-tag">drafting · summarizing · contract review</span>
+    </div>
+    <div class="case">
+      <div class="co">Lumen Technologies</div>
+      <div class="ind">Telecom · sales ops</div>
+      <div class="metric">$50M</div>
+      <div class="metric-l">projected annual savings</div>
+      <div class="desc">Copilot-enhanced sales operations free reps from prep and admin so they spend more time actually selling — at a scale that shows up on the P&L.</div>
+      <span class="scale-tag">sales enablement · prep automation</span>
+    </div>
+    <div class="case">
+      <div class="co">Barclays</div>
+      <div class="ind">Financial services · 100,000+ staff</div>
+      <div class="metric">100K+</div>
+      <div class="metric-l">staff on a custom AI agent</div>
+      <div class="desc">A dedicated "Colleague" agent centralizes workflow automation, document search and process recommendations inside Microsoft 365 — simplifying regulatory compliance along the way.</div>
+      <span class="scale-tag">Copilot Studio · governed rollout</span>
+    </div>
+    <div class="case">
+      <div class="co">Honeywell</div>
+      <div class="ind">Industrial · 5,000 surveyed</div>
+      <div class="metric">92 min</div>
+      <div class="metric-l">saved per employee, per week</div>
+      <div class="desc">That's ~74 hours a year, per person. Now exploring Copilot Studio to automate industrial control systems and push productivity further.</div>
+      <span class="scale-tag">meetings · docs · operations</span>
+    </div>
+    <div class="case">
+      <div class="co">Eaton</div>
+      <div class="ind">Power management</div>
+      <div class="metric">83%</div>
+      <div class="metric-l">time saved per SOP</div>
+      <div class="desc">Used Copilot to document 9,000+ standard operating procedures, slashing the time for each one — turning a massive documentation backlog into a solved problem.</div>
+      <span class="scale-tag">knowledge capture · SOPs</span>
+    </div>
+    <div class="case">
+      <div class="co">Publicis Groupe</div>
+      <div class="ind">Advertising · 114,000 employees</div>
+      <div class="metric">40%</div>
+      <div class="metric-l">faster first-draft decks</div>
+      <div class="desc">A full-scale rollout across 114,000 people in months, built on existing Microsoft 365. Account teams cut meeting-recap time by nearly a third.</div>
+      <span class="scale-tag">creative · PowerPoint · scale</span>
+    </div>
+    <div class="case">
+      <div class="co">TAL Insurance</div>
+      <div class="ind">Insurance</div>
+      <div class="metric">6 hrs</div>
+      <div class="metric-l">saved per employee, per week</div>
+      <div class="desc">Rolled out for document preparation and claims processing — shifting routine summaries and research to Copilot so staff focus on customers.</div>
+      <span class="scale-tag">claims · document prep</span>
+    </div>
+    <div class="case">
+      <div class="co">Florida Crystals</div>
+      <div class="ind">Manufacturing / agriculture</div>
+      <div class="metric">⚡</div>
+      <div class="metric-l">faster meeting-driven work</div>
+      <div class="desc">Creates process efficiencies from meeting-generated content — indexing and searching it so decisions and follow-ups don't get lost.</div>
+      <span class="scale-tag">meetings · search · indexing</span>
+    </div>
+    <div class="case">
+      <div class="co">Microsoft (internal)</div>
+      <div class="ind">Sales teams</div>
+      <div class="metric">9.4%</div>
+      <div class="metric-l">revenue increase per seller</div>
+      <div class="desc">High-usage sellers also saw 20% higher close rates. Weekly Copilot users reported 20–30% higher sentiment for thriving, learning and productivity.</div>
+      <span class="scale-tag">revenue · sales · sentiment</span>
+    </div>
+  </div>
+</section>
+
+<!-- ROI CALCULATOR -->
+<section id="roi">
+  <p class="eyebrow reveal">10 — Make the business case</p>
+  <h2 class="title reveal d1">Run <span class="serif">your</span> numbers</h2>
+  <p class="lead reveal d2">The license is the easy part of the math. The real driver is time saved × loaded labor cost. Drag the sliders to model your own organization — this mirrors the framework consultancies use across 70+ Fortune 500 deployments.</p>
+
+  <div class="demo reveal d2">
+    <div class="calc">
+      <div class="calc-controls">
+        <div class="ctrl">
+          <label>Number of users <b id="lblUsers">500</b></label>
+          <input type="range" id="rUsers" min="10" max="5000" step="10" value="500">
+        </div>
+        <div class="ctrl">
+          <label>Hours saved / user / week <b id="lblHours">4</b></label>
+          <input type="range" id="rHours" min="1" max="10" step="0.5" value="4">
+        </div>
+        <div class="ctrl">
+          <label>Loaded hourly cost <b id="lblRate">$50</b></label>
+          <input type="range" id="rRate" min="20" max="150" step="5" value="50">
+        </div>
+        <p style="font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--soft);line-height:1.6;margin-top:6px">Assumes $30/user/month license · 46 working weeks/yr. Net = value created − license cost. Telemetry-validated savings usually run below self-reported, so model conservatively.</p>
+      </div>
+      <div class="calc-out">
+        <div class="co-label">Estimated net annual value</div>
+        <div class="co-val" id="roiVal">$4.0M</div>
+        <div class="co-hours" id="roiHours">92,000 hours recovered / year</div>
+        <div class="co-sub" id="roiMultiple">≈ 11× return on license spend</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PROMPT LAB -->
+<section id="prompts">
+  <p class="eyebrow reveal">11 — The skill that matters</p>
+  <h2 class="title reveal d1">Vague in, <span class="serif">vague</span> out</h2>
+  <p class="lead reveal d2">The single biggest predictor of whether Copilot delivers value isn't the model — it's the prompt. Same task, two prompts, wildly different output. Flip between <span class="hl">lazy</span> and <span class="hl">engineered</span> and steal these for your own work.</p>
+
+  <div class="demo reveal d2">
+    <div class="demo-h"><h3>Before / after — real Copilot prompts</h3><span class="live">interactive</span></div>
+    <p class="demo-sub">Pick a scenario, then toggle between the throwaway prompt and the engineered one.</p>
+    <div class="prompt-nav" id="promptNav"></div>
+    <div class="pcompare">
+      <div class="pc-head">
+        <span class="pc-label" id="pcLabel">Word · draft a proposal</span>
+        <div class="pc-toggle">
+          <button id="pcVague">lazy</button>
+          <button id="pcGood" class="active">engineered</button>
+        </div>
+      </div>
+      <pre id="pcBody"></pre>
+    </div>
+  </div>
+
+  <div class="grid-3 reveal" style="margin-top:24px">
+    <div class="mini-card c1"><span class="mc-tag">recipe i</span><h4>Give it a role</h4><p>"Act as a senior financial analyst" sets the lens before the task. Role + audience beats a bare instruction every time.</p></div>
+    <div class="mini-card c2"><span class="mc-tag">recipe ii</span><h4>Point to sources</h4><p>Reference the file, thread or deck explicitly. With Work IQ, "use the Q3 board deck" grounds the answer in real context.</p></div>
+    <div class="mini-card c3"><span class="mc-tag">recipe iii</span><h4>Specify the shape</h4><p>"5 bullets, under 15 words each, exec tone." Define format and length or you'll get whatever shape it feels like.</p></div>
+  </div>
+</section>
+
+<!-- MYTH VS REALITY -->
+<section id="myth">
+  <p class="eyebrow reveal">12 — Set expectations</p>
+  <h2 class="title reveal d1">Myth vs <span class="serif">reality</span></h2>
+  <p class="lead reveal d2">Your audience will walk in with assumptions — some too optimistic, some too cynical. Get ahead of both. This is the slide that earns you credibility in the room.</p>
+  <div class="mvr reveal d2">
+    <div class="col myth">
+      <div class="mvr-tag">✕ the myth</div>
+      <ul>
+        <li>"It replaces my job." <b>It removes the busywork in your job</b>, not the judgment.</li>
+        <li>"Buy licenses and productivity appears." Value needs <b>adoption, training and clean data</b> — not just a purchase order.</li>
+        <li>"It can see everything in the company." It only ever surfaces what <b>you already had permission to see.</b></li>
+        <li>"It's always right." It can be <b>confidently wrong</b> — you still review before you ship.</li>
+        <li>"More users = more ROI." <b>Targeted knowledge-worker rollouts</b> return 2–3× more than blanket distribution.</li>
+      </ul>
+    </div>
+    <div class="col real">
+      <div class="mvr-tag">✓ the reality</div>
+      <ul>
+        <li><b>Permission cleanup is the highest-leverage prep</b> you can do before rollout.</li>
+        <li>Knowledge search — finding answers buried in SharePoint — often <b>dominates per-user savings.</b></li>
+        <li>Self-reported savings inflate by 30–50%. <b>Measure with task benchmarking and telemetry.</b></li>
+        <li>An <b>AI-Champions network</b> drives adoption faster than top-down mandates.</li>
+        <li>The wins compound: people start with "write an email" and grow into <b>"an expert beside me."</b></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- WHAT'S NEXT -->
+<section id="next">
+  <p class="eyebrow reveal">13 — Where it's heading</p>
+  <h2 class="title reveal d1">The <span class="serif">agentic</span> turn</h2>
+  <p class="lead reveal d2">2026 is the year Copilot crossed from "help me write" to "go do it." Here's the trajectory worth knowing — useful for the forward-looking close of your session.</p>
+  <div class="tl reveal d2">
+    <div class="tl-item">
+      <div class="dot"></div>
+      <div class="when">APRIL 2026 · GA</div>
+      <h4>Agentic capabilities in Word, Excel & PowerPoint</h4>
+      <p>Copilot can now plan, execute and refine multi-step work directly inside documents, spreadsheets and slides — not just respond.</p>
+    </div>
+    <div class="tl-item">
+      <div class="dot"></div>
+      <div class="when">2026 · model choice</div>
+      <h4>Claude joins the foundation</h4>
+      <p>Beyond OpenAI's models, Anthropic's Claude is available in Researcher and Copilot Studio — pick the best brain per task.</p>
+    </div>
+    <div class="tl-item">
+      <div class="dot"></div>
+      <div class="when">MAY 2026 · GA</div>
+      <h4>Computer-using agents & real-time voice</h4>
+      <p>Agents that operate applications on your behalf, plus real-time voice agents for customer service via Dynamics 365 Contact Center.</p>
+    </div>
+    <div class="tl-item">
+      <div class="dot"></div>
+      <div class="when">JUNE 16, 2026 · GA</div>
+      <h4>Work IQ APIs + Agent 365</h4>
+      <p>Programmatic access to the intelligence layer, and one control plane (Entra, Defender, Purview) to deploy, organize and govern every agent in your estate.</p>
+    </div>
+    <div class="tl-item">
+      <div class="dot"></div>
+      <div class="when">THE DIRECTION</div>
+      <h4>From assistant to coworker</h4>
+      <p>IDC projects 1.3 billion AI agents by 2028. The org that learns to manage a workforce of humans <em>and</em> agents wins the decade.</p>
+    </div>
+  </div>
+
+  <!-- HANDS-ON LAB -->
+  <div class="lab reveal" style="margin-top:48px">
+    <div class="lab-tag"><span class="hand">👋</span>Try it live · in your own tenant</div>
+    <h3>Your first 5 Copilot wins</h3>
+    <p class="lab-sub">Run these right now in Microsoft 365. Tick them off as you go — by the end you'll have touched every app we covered today.</p>
+    <ul class="lab-steps" id="labSteps">
+      <li class="lab-step"><span class="box"><svg viewBox="0 0 24 24" fill="none" stroke="#04122c" stroke-width="3"><path d="M20 6L9 17l-5-5"/></svg></span><span class="st-text">In <b>Teams</b>, open a recent recorded meeting and ask Copilot for <code>action items + owners</code>.</span></li>
+      <li class="lab-step"><span class="box"><svg viewBox="0 0 24 24" fill="none" stroke="#04122c" stroke-width="3"><path d="M20 6L9 17l-5-5"/></svg></span><span class="st-text">In <b>Outlook</b>, pick your longest thread and ask: <code>summarize this and draft a reply</code>.</span></li>
+      <li class="lab-step"><span class="box"><svg viewBox="0 0 24 24" fill="none" stroke="#04122c" stroke-width="3"><path d="M20 6L9 17l-5-5"/></svg></span><span class="st-text">In <b>Excel</b>, point Copilot at a dataset: <code>find the top 3 trends and chart them</code>.</span></li>
+      <li class="lab-step"><span class="box"><svg viewBox="0 0 24 24" fill="none" stroke="#04122c" stroke-width="3"><path d="M20 6L9 17l-5-5"/></svg></span><span class="st-text">In <b>Word</b>, use Agent Mode to <code>turn these notes into a one-page brief</code>.</span></li>
+      <li class="lab-step"><span class="box"><svg viewBox="0 0 24 24" fill="none" stroke="#04122c" stroke-width="3"><path d="M20 6L9 17l-5-5"/></svg></span><span class="st-text">In <b>PowerPoint</b>, prompt: <code>build a 5-slide deck from that brief, on-brand</code>.</span></li>
+    </ul>
+    <div class="lab-progress"><span id="labCount">0 / 5</span><span class="bar"><i id="labBar"></i></span></div>
+    <div class="lab-done" id="labDone">✓ That's the whole loop — notes → meeting → email → analysis → document → deck. This is a normal Tuesday now.</div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="f-mark">Copilot Unleashed</div>
+  <p>From a static slide deck to a living briefing — every capability mapped to a real workflow, every claim backed by a named source. Now go run the labs.</p>
+  <div class="sources-note">
+    <b>SOURCES</b> — Microsoft 365 Blog & Roadmap; Microsoft Cloud Blog (1,000+ customer stories); Microsoft Customer Stories (Vodafone); Microsoft Community Hub (Copilot Dashboard); Microsoft Ignite 2024 (Eaton); Microsoft Build 2026; Forrester Total Economic Impact™ (2024, 2026); EPC Group Fortune 500 deployment data (2026); C5 Insight case studies; Redmondmag; DigitalDefynd (Publicis); datastudios.org (Barclays, TAL). Figures reflect the cited studies and may vary by organization, methodology and timeframe.
+  </div>
+  <div class="f-meta">MICROSOFT 365 COPILOT · SESSION DECK · 2026</div>
+</footer>
+
+<script>
+/* ============ AMBIENT BACKGROUND (floating nodes + links) ============ */
+(function(){
+  const cv=document.getElementById('bg-canvas');
+  const ctx=cv.getContext('2d');
+  let w,h,nodes=[],raf,mouse={x:-999,y:-999};
+  const COLORS=['76,155,255','157,123,255','67,231,255','94,240,192'];
+  function size(){w=cv.width=innerWidth*devicePixelRatio;h=cv.height=innerHeight*devicePixelRatio;cv.style.width=innerWidth+'px';cv.style.height=innerHeight+'px';}
+  size();
+  const COUNT=Math.min(70,Math.floor(innerWidth/22));
+  for(let i=0;i<COUNT;i++){
+    nodes.push({x:Math.random()*w,y:Math.random()*h,vx:(Math.random()-.5)*.18*devicePixelRatio,vy:(Math.random()-.5)*.18*devicePixelRatio,r:(Math.random()*1.6+.6)*devicePixelRatio,c:COLORS[i%COLORS.length]});
+  }
+  function tick(){
+    ctx.clearRect(0,0,w,h);
+    for(let i=0;i<nodes.length;i++){
+      const n=nodes[i];
+      n.x+=n.vx;n.y+=n.vy;
+      if(n.x<0||n.x>w)n.vx*=-1;
+      if(n.y<0||n.y>h)n.vy*=-1;
+      ctx.beginPath();ctx.arc(n.x,n.y,n.r,0,7);ctx.fillStyle='rgba('+n.c+',.7)';ctx.fill();
+      for(let j=i+1;j<nodes.length;j++){
+        const m=nodes[j],dx=n.x-m.x,dy=n.y-m.y,d=Math.hypot(dx,dy);
+        const max=130*devicePixelRatio;
+        if(d<max){ctx.beginPath();ctx.moveTo(n.x,n.y);ctx.lineTo(m.x,m.y);ctx.strokeStyle='rgba('+n.c+','+(.12*(1-d/max))+')';ctx.lineWidth=1;ctx.stroke();}
+      }
+      const mdx=n.x-mouse.x,mdy=n.y-mouse.y,md=Math.hypot(mdx,mdy),mmax=160*devicePixelRatio;
+      if(md<mmax){ctx.beginPath();ctx.moveTo(n.x,n.y);ctx.lineTo(mouse.x,mouse.y);ctx.strokeStyle='rgba('+n.c+','+(.18*(1-md/mmax))+')';ctx.lineWidth=1;ctx.stroke();}
+    }
+    raf=requestAnimationFrame(tick);
+  }
+  if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches){tick();}
+  addEventListener('resize',size);
+  addEventListener('mousemove',e=>{mouse.x=e.clientX*devicePixelRatio;mouse.y=e.clientY*devicePixelRatio;});
+  addEventListener('mouseout',()=>{mouse.x=-999;mouse.y=-999;});
+})();
+
+/* ============ SCROLL REVEAL ============ */
+const io=new IntersectionObserver((es)=>{es.forEach(e=>{if(e.isIntersecting)e.target.classList.add('in');});},{threshold:.12});
+document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+
+/* ============ NAV + PROGRESS ============ */
+const rail=document.getElementById('progress-rail');
+const navLinks=[...document.querySelectorAll('#nav a')];
+const secs=navLinks.map(a=>document.querySelector(a.getAttribute('href')));
+addEventListener('scroll',()=>{
+  const st=scrollY,dh=document.documentElement.scrollHeight-innerHeight;
+  rail.style.width=(st/dh*100)+'%';
+  let idx=0;
+  secs.forEach((s,i)=>{if(s&&s.offsetTop-140<=st)idx=i;});
+  navLinks.forEach((a,i)=>a.classList.toggle('active',i===idx));
+},{passive:true});
+
+/* ============ EXCEL LINE CHART ============ */
+(function(){
+  const svg=document.getElementById('excelChart');
+  if(!svg)return;
+  const W=720,H=300,pad={l:54,r:30,t:20,b:50};
+  const data=[{x:'Formula Gen',y:40},{x:'Data Cleaning',y:50},{x:'Trend Analysis',y:45},{x:'Visualization',y:55}];
+  const maxY=60;
+  const px=i=>pad.l+i*((W-pad.l-pad.r)/(data.length-1));
+  const py=v=>pad.t+(1-v/maxY)*(H-pad.t-pad.b);
+  let g='';
+  // grid + y labels
+  for(let v=0;v<=60;v+=10){
+    const y=py(v);
+    g+=`<line x1="${pad.l}" y1="${y}" x2="${W-pad.r}" y2="${y}" stroke="rgba(150,170,255,.08)" stroke-width="1"/>`;
+    g+=`<text x="${pad.l-10}" y="${y+4}" text-anchor="end" font-family="JetBrains Mono" font-size="11" fill="#6b779e">${v}</text>`;
+  }
+  // area + line path
+  let line=`M ${px(0)} ${py(data[0].y)}`;
+  for(let i=1;i<data.length;i++){
+    const cx=(px(i-1)+px(i))/2;
+    line+=` C ${cx} ${py(data[i-1].y)}, ${cx} ${py(data[i].y)}, ${px(i)} ${py(data[i].y)}`;
+  }
+  const area=line+` L ${px(data.length-1)} ${py(0)} L ${px(0)} ${py(0)} Z`;
+  g+=`<defs><linearGradient id="exFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#34d186" stop-opacity=".35"/><stop offset="100%" stop-color="#34d186" stop-opacity="0"/></linearGradient></defs>`;
+  g+=`<path d="${area}" fill="url(#exFill)" opacity="0"><animate attributeName="opacity" to="1" dur=".8s" begin=".3s" fill="freeze"/></path>`;
+  g+=`<path d="${line}" fill="none" stroke="#34d186" stroke-width="3" stroke-linecap="round" stroke-dasharray="1400" stroke-dashoffset="1400"><animate attributeName="stroke-dashoffset" to="0" dur="1.4s" begin=".2s" fill="freeze" calcMode="spline" keySplines=".16 1 .3 1" keyTimes="0;1" values="1400;0"/></path>`;
+  data.forEach((d,i)=>{
+    g+=`<g class="pt"><circle cx="${px(i)}" cy="${py(d.y)}" r="6" fill="#0a1024" stroke="#34d186" stroke-width="3" opacity="0"><animate attributeName="opacity" to="1" dur=".4s" begin="${.6+i*.15}s" fill="freeze"/></circle>`;
+    g+=`<text x="${px(i)}" y="${py(d.y)-16}" text-anchor="middle" font-family="JetBrains Mono" font-size="13" font-weight="700" fill="#5ef0c0" opacity="0"><animate attributeName="opacity" to="1" dur=".4s" begin="${.7+i*.15}s" fill="freeze"/>${d.y}%</text></g>`;
+    g+=`<text x="${px(i)}" y="${H-26}" text-anchor="middle" font-family="JetBrains Mono" font-size="11" fill="#a3aece">${d.x}</text>`;
+  });
+  g+=`<text x="16" y="${H/2}" text-anchor="middle" font-family="JetBrains Mono" font-size="11" fill="#6b779e" transform="rotate(-90 16 ${H/2})">Time saved (%)</text>`;
+  svg.innerHTML=g;
+})();
+
+/* ============ TEAMS BAR CHART ============ */
+(function(){
+  const svg=document.getElementById('teamsChart');
+  if(!svg)return;
+  const W=720,H=300,pad={l:54,r:30,t:24,b:50};
+  const data=[{x:'Meeting Catch-up',y:74,c:'#3b7cff'},{x:'Action Items',y:59,c:'#4c9bff'},{x:'Note Taking',y:79,c:'#ff8a4c'},{x:'Follow-up Tasks',y:64,c:'#5ef0c0'}];
+  const maxY=100, bw=72;
+  const slot=(W-pad.l-pad.r)/data.length;
+  const py=v=>pad.t+(1-v/maxY)*(H-pad.t-pad.b);
+  let g='';
+  for(let v=0;v<=100;v+=20){
+    const y=py(v);
+    g+=`<line x1="${pad.l}" y1="${y}" x2="${W-pad.r}" y2="${y}" stroke="rgba(150,170,255,.08)" stroke-width="1"/>`;
+    g+=`<text x="${pad.l-10}" y="${y+4}" text-anchor="end" font-family="JetBrains Mono" font-size="11" fill="#6b779e">${v}</text>`;
+  }
+  data.forEach((d,i)=>{
+    const cx=pad.l+slot*i+slot/2, y=py(d.y), bh=py(0)-y;
+    g+=`<rect x="${cx-bw/2}" y="${py(0)}" width="${bw}" height="0" rx="8" fill="${d.c}" opacity=".9"><animate attributeName="height" to="${bh}" dur=".9s" begin="${.2+i*.12}s" fill="freeze" calcMode="spline" keySplines=".16 1 .3 1" keyTimes="0;1" values="0;${bh}"/><animate attributeName="y" to="${y}" dur=".9s" begin="${.2+i*.12}s" fill="freeze" calcMode="spline" keySplines=".16 1 .3 1" keyTimes="0;1" values="${py(0)};${y}"/></rect>`;
+    g+=`<text x="${cx}" y="${y-12}" text-anchor="middle" font-family="JetBrains Mono" font-size="14" font-weight="700" fill="${d.c}" opacity="0"><animate attributeName="opacity" to="1" dur=".4s" begin="${.7+i*.12}s" fill="freeze"/>${d.y}%</text>`;
+    g+=`<text x="${cx}" y="${H-26}" text-anchor="middle" font-family="JetBrains Mono" font-size="10.5" fill="#a3aece">${d.x}</text>`;
+  });
+  g+=`<text x="16" y="${H/2}" text-anchor="middle" font-family="JetBrains Mono" font-size="11" fill="#6b779e" transform="rotate(-90 16 ${H/2})">Time saved (%)</text>`;
+  svg.innerHTML=g;
+})();
+
+/* ============ STUDIO DONUT CHART ============ */
+(function(){
+  const svg=document.getElementById('studioChart');
+  const legend=document.getElementById('studioLegend');
+  if(!svg)return;
+  const data=[
+    {l:'Natural Language',v:42,c:'#3b7cff'},
+    {l:'Pre-built Templates',v:31,c:'#4c9bff'},
+    {l:'Custom Code',v:17,c:'#ff8a4c'},
+    {l:'External Import',v:10,c:'#5ef0c0'}
+  ];
+  const cx=180,cy=150,r=100,ir=58;
+  let acc=-Math.PI/2,g='';
+  const total=data.reduce((s,d)=>s+d.v,0);
+  data.forEach((d,i)=>{
+    const ang=d.v/total*Math.PI*2, mid=acc+ang/2, end=acc+ang;
+    const x1=cx+r*Math.cos(acc), y1=cy+r*Math.sin(acc);
+    const x2=cx+r*Math.cos(end), y2=cy+r*Math.sin(end);
+    const xi1=cx+ir*Math.cos(end), yi1=cy+ir*Math.sin(end);
+    const xi2=cx+ir*Math.cos(acc), yi2=cy+ir*Math.sin(acc);
+    const large=ang>Math.PI?1:0;
+    const path=`M ${x1} ${y1} A ${r} ${r} 0 ${large} 1 ${x2} ${y2} L ${xi1} ${yi1} A ${ir} ${ir} 0 ${large} 0 ${xi2} ${yi2} Z`;
+    g+=`<path d="${path}" fill="${d.c}" opacity="0" style="transform-origin:${cx}px ${cy}px"><animate attributeName="opacity" to=".92" dur=".5s" begin="${.2+i*.12}s" fill="freeze"/><animateTransform attributeName="transform" type="scale" from="0" to="1" dur=".6s" begin="${.2+i*.12}s" fill="freeze" calcMode="spline" keySplines="0.16 1 0.3 1" keyTimes="0;1" values="0;1" additive="sum"/></path>`;
+    // pct label
+    const lx=cx+(r+ir)/2*Math.cos(mid), ly=cy+(r+ir)/2*Math.sin(mid);
+    g+=`<text x="${lx}" y="${ly+4}" text-anchor="middle" font-family="JetBrains Mono" font-size="13" font-weight="700" fill="#fff" opacity="0"><animate attributeName="opacity" to="1" dur=".4s" begin="${.6+i*.12}s" fill="freeze"/>${d.v}%</text>`;
+    acc=end;
+  });
+  g+=`<text x="${cx}" y="${cy-4}" text-anchor="middle" font-family="Sora" font-size="13" fill="#a3aece">agents</text>`;
+  g+=`<text x="${cx}" y="${cy+16}" text-anchor="middle" font-family="Sora" font-size="13" fill="#a3aece">created via</text>`;
+  svg.innerHTML=g;
+  legend.innerHTML=data.map(d=>`<span class="lg"><span class="sw" style="background:${d.c}"></span>${d.l}</span>`).join('');
+})();
+
+/* ============ ROI CALCULATOR ============ */
+(function(){
+  const rU=document.getElementById('rUsers'),rH=document.getElementById('rHours'),rR=document.getElementById('rRate');
+  const lU=document.getElementById('lblUsers'),lH=document.getElementById('lblHours'),lR=document.getElementById('lblRate');
+  const oV=document.getElementById('roiVal'),oH=document.getElementById('roiHours'),oM=document.getElementById('roiMultiple');
+  if(!rU)return;
+  const fmt=n=>{
+    if(n>=1e6)return '$'+(n/1e6).toFixed(1)+'M';
+    if(n>=1e3)return '$'+(n/1e3).toFixed(0)+'K';
+    return '$'+Math.round(n);
+  };
+  function calc(){
+    const users=+rU.value,hrs=+rH.value,rate=+rR.value;
+    lU.textContent=users.toLocaleString();
+    lH.textContent=hrs;
+    lR.textContent='$'+rate;
+    const weeks=46;
+    const hoursYear=users*hrs*weeks;
+    const value=hoursYear*rate;
+    const license=users*30*12;
+    const net=value-license;
+    oV.textContent=fmt(net);
+    oH.textContent=Math.round(hoursYear).toLocaleString()+' hours recovered / year';
+    const mult=value/license;
+    oM.textContent='≈ '+mult.toFixed(0)+'× return on license spend';
+  }
+  [rU,rH,rR].forEach(r=>r.addEventListener('input',calc));
+  calc();
+})();
+
+/* ============ PROMPT LAB ============ */
+(function(){
+  const prompts=[
+    {tag:'Word · draft a proposal',
+     vague:'"Write a proposal for the client."\n\n(Copilot guesses the client, the scope, the tone, the length. You rewrite most of it.)',
+     good:'"Act as a senior account manager.\nUsing the attached discovery notes and our last proposal, draft a 2-page proposal for Henderson Retail.\nSections: problem, approach, timeline, pricing.\nTone: confident, plain English. Flag any assumptions you made."'},
+    {tag:'Excel · analyze data',
+     vague:'"Analyze this spreadsheet."\n\n(You get a generic summary of columns you can already see.)',
+     good:'"You are a data analyst. Using the Sales tab:\n1. Identify the 3 strongest and 3 weakest regions by QoQ growth.\n2. Explain likely drivers from the data.\n3. Build a clustered column chart of the top 5.\nShow the Python you ran."'},
+    {tag:'PowerPoint · build a deck',
+     vague:'"Make a presentation about our Q3 results."\n\n(Random template, wrong order, off-brand colors.)',
+     good:'"Build a 6-slide exec deck from the attached Q3 brief.\nFlow: headline result → 3 wins → 1 risk → ask.\nApply our brand template. Max 4 bullets per slide.\nAdd speaker notes I can read aloud."'},
+    {tag:'Outlook · clear a thread',
+     vague:'"Reply to this email."\n\n(Bland, generic, misses what they actually asked.)',
+     good:'"Summarize this 14-message thread in 3 bullets: what was decided, what\'s open, who owns what.\nThen draft a reply that confirms the decisions and asks for a date on the open item.\nProfessional but warm."'},
+    {tag:'Teams · after a meeting',
+     vague:'"What happened in the meeting?"\n\n(A wall of text you still have to read.)',
+     good:'"From the meeting recording, give me:\n1. Decisions made (1 line each).\n2. Action items as owner → task → due date.\n3. Anything left unresolved.\nThen draft a follow-up message to the team summarizing it."'}
+  ];
+  const nav=document.getElementById('promptNav');
+  const body=document.getElementById('pcBody');
+  const label=document.getElementById('pcLabel');
+  const bVague=document.getElementById('pcVague');
+  const bGood=document.getElementById('pcGood');
+  let cur=0,mode='good';
+  function render(){
+    label.textContent=prompts[cur].tag;
+    body.style.opacity=0;
+    setTimeout(()=>{
+      if(mode==='good'){body.textContent=prompts[cur].good;body.style.color='var(--mint)';body.style.background='rgba(94,240,192,.04)';}
+      else{body.textContent=prompts[cur].vague;body.style.color='var(--soft)';body.style.background='rgba(255,255,255,.03)';}
+      body.style.opacity=1;
+    },160);
+    bGood.classList.toggle('active',mode==='good');
+    bVague.classList.toggle('active',mode==='vague');
+    [...nav.children].forEach((c,i)=>c.classList.toggle('active',i===cur));
+  }
+  prompts.forEach((p,i)=>{
+    const b=document.createElement('span');
+    b.className='pn'+(i===0?' active':'');
+    b.textContent=p.tag.split(' · ')[0];
+    b.addEventListener('click',()=>{cur=i;render();});
+    nav.appendChild(b);
+  });
+  bVague.addEventListener('click',()=>{mode='vague';render();});
+  bGood.addEventListener('click',()=>{mode='good';render();});
+  render();
+})();
+
+/* ============ HANDS-ON LAB CHECKLIST ============ */
+(function(){
+  const steps=[...document.querySelectorAll('#labSteps .lab-step')];
+  const count=document.getElementById('labCount');
+  const bar=document.getElementById('labBar');
+  const done=document.getElementById('labDone');
+  if(!steps.length)return;
+  function update(){
+    const d=steps.filter(s=>s.classList.contains('done')).length;
+    count.textContent=d+' / '+steps.length;
+    bar.style.width=(d/steps.length*100)+'%';
+    done.classList.toggle('show',d===steps.length);
+  }
+  steps.forEach(s=>s.addEventListener('click',()=>{s.classList.toggle('done');update();}));
+})();
+
+/* ============ BOOT ============ */
+window.addEventListener('load',()=>{
+  setTimeout(()=>document.getElementById('loader').classList.add('done'),800);
+});
+</script>
+</body>
+</html>
